@@ -247,6 +247,15 @@
         }
         .photo-btn:hover { transform: scale(1.05); }
 
+        .wa-btn {
+            padding: 6px 12px; border: none; border-radius: 7px;
+            cursor: pointer; font-size: 13px; font-family: 'Cairo', sans-serif; font-weight: 700;
+            background: linear-gradient(135deg, #16a34a, #25d366); color: white;
+            transition: transform 0.2s; box-shadow: 0 2px 8px rgba(37,211,102,0.35);
+            text-decoration: none; display: inline-flex; align-items: center;
+        }
+        .wa-btn:hover { transform: scale(1.05); }
+
         /* ── Thumbnail ── */
         .student-thumb { width:36px; height:36px; border-radius:50%; object-fit:cover; border:2px solid rgba(168,85,247,0.5); vertical-align:middle; }
         .student-thumb-placeholder {
@@ -847,6 +856,20 @@ const firebaseConfig = {
             return [...list].sort((a, b) => normalizeAr(a.name).localeCompare(normalizeAr(b.name), 'ar'));
         }
 
+        // ── WhatsApp ──
+        function openWhatsApp(id) {
+            const st = students.find(s => String(s.id) === String(id));
+            if (!st || !st.phone) { alert('لا يوجد رقم هاتف لهذا الطالب'); return; }
+            // تحويل الأرقام العربية لإنجليزي وإزالة أي رموز
+            let num = String(st.phone)
+                .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+                .replace(/\D/g, '');
+            if (num.startsWith('00')) num = num.slice(2);
+            else if (num.startsWith('0')) num = '20' + num.slice(1);   // رقم مصري محلي
+            else if (!num.startsWith('20')) num = '20' + num;
+            window.open('https://wa.me/' + num, '_blank');
+        }
+
         // ── Display ──
         function displayStudents(list) {
             const data = sortByName(list || students);
@@ -873,6 +896,7 @@ const firebaseConfig = {
                     <td>${student.age}</td>
                     <td>${student.phone}</td>
                     <td class="action-btns">
+                        <button class="wa-btn" onclick="openWhatsApp('${student.id}')" title="مراسلة على واتساب">💬 واتساب</button>
                         <button class="photo-btn" onclick="triggerPhotoUpload('${student.id}')" title="رفع صورة">📸</button>
                         <button class="photo-btn" onclick="printSingleCard('${student.id}')" title="طباعة الكارت">🖨️</button>
                         <button class="edit-btn" onclick="editStudent('${student.id}')">✏️ تعديل</button>
